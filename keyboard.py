@@ -432,8 +432,10 @@ class KeyboardWidget(KeyboardData, Gtk.DrawingArea):
         return ((bounds.width - self.image.width) // 2,
                 (bounds.height - self.image.height) // 2)
 
-    def _draw_key(self, k, cr):
-        screen_x, screen_y = self._get_draw_offset()
+    def _draw_key(self, k, cr, offset=None):
+        if offset is None:
+            offset = self._get_draw_offset()
+        screen_x, screen_y = offset
 
         x1 = k['key-x'] + screen_x
         y1 = k['key-y'] + screen_y
@@ -595,7 +597,9 @@ class KeyboardWidget(KeyboardData, Gtk.DrawingArea):
         key['key-x'] = 0
         key['key-y'] = 0
 
-        self._draw_key(key, cr)
+        # The key fills its own surface, so the widget's centring offset
+        # must not be applied here.
+        self._draw_key(key, cr, offset=(0, 0))
 
         # Convert cairo.Surface to Pixbuf
         pixbuf_data = io.BytesIO()
